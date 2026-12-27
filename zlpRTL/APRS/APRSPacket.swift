@@ -113,19 +113,19 @@ nonisolated struct APRSPacket: Identifiable, Sendable {
     }
 
     private static func kindName(_ type: UInt8?) -> String {
-        guard let type else { return "空" }
+        guard let type else { return localized("空") }
         switch Character(UnicodeScalar(type)) {
-        case "!", "=", "/", "@": return "位置"
-        case "`", "'": return "位置 (Mic-E)"
-        case ":": return "消息"
-        case ";": return "物体"
-        case ")": return "项目"
-        case ">": return "状态"
-        case "T": return "遥测"
-        case "_": return "气象"
-        case "}": return "第三方"
-        case "?": return "查询"
-        default: return "其他"
+        case "!", "=", "/", "@": return localized("位置")
+        case "`", "'": return localized("位置 (Mic-E)")
+        case ":": return localized("消息")
+        case ";": return localized("物体")
+        case ")": return localized("项目")
+        case ">": return localized("状态")
+        case "T": return localized("遥测")
+        case "_": return localized("气象")
+        case "}": return localized("第三方")
+        case "?": return localized("查询")
+        default: return localized("其他")
         }
     }
 
@@ -174,7 +174,7 @@ nonisolated struct APRSPacket: Identifiable, Sendable {
             if let brace = body.lastIndex(of: "{") {
                 body = String(body[..<brace])
             }
-            return Decoded(comment: "发给 \(addressee)：\(body)")
+            return Decoded(comment: String(format: localized("发给 %@：%@"), addressee, body))
         case ">":
             return Decoded(comment: decodeText(Array(info.dropFirst())))
         default:
@@ -381,17 +381,17 @@ nonisolated struct APRSPacket: Identifiable, Sendable {
         if isCustom.contains(true) {
             // 标准位和自定义位混用是无效的
             guard !isHigh.contains(true) else { return nil }
-            return "自定义 \(7 - bits)"
+            return String(format: localized("自定义 %ld"), 7 - bits)
         }
         switch bits {
-        case 7: return "休息"
-        case 6: return "在途"
-        case 5: return "执勤"
-        case 4: return "返回"
-        case 3: return "任务中"
-        case 2: return "特殊"
-        case 1: return "优先"
-        default: return "紧急"
+        case 7: return localized("休息")
+        case 6: return localized("在途")
+        case 5: return localized("执勤")
+        case 4: return localized("返回")
+        case 3: return localized("任务中")
+        case 2: return localized("特殊")
+        case 1: return localized("优先")
+        default: return localized("紧急")
         }
     }
 
@@ -453,7 +453,7 @@ nonisolated struct APRSPacket: Identifiable, Sendable {
             "'": "小型飞机", "^": "大型飞机", "X": "直升机", "O": "气球", "#": "数字中继", "r": "中继台",
             "_": "气象站", ";": "露营地", "y": "带八木天线的住宅", "$": "电话", "&": "网关",
         ]
-        return names[Character(UnicodeScalar(code))]
+        return names[Character(UnicodeScalar(code))].map { localized($0) }
     }
 }
 

@@ -11,5 +11,8 @@ struct zlpRTLApp: App {
         WindowGroup {
             ContentView()
         }
+        .commands {
+            LanguageCommands()
+        }
     }
 }

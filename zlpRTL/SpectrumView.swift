@@ -32,7 +32,7 @@ struct SpectrumView: View {
                 }
                 .overlay(alignment: .center) {
                     if spectrum.isEmpty {
-                        Text(receiver.isConnected ? "等待数据…" : "未连接")
+                        Text(localized(receiver.isConnected ? "等待数据…" : "未连接"))
                             .foregroundStyle(.gray)
                     }
                 }

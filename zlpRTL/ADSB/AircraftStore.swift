@@ -24,6 +24,12 @@ nonisolated struct Aircraft: Identifiable, Sendable, Equatable {
     var track: Double?
     /// 升降率，英尺/分
     var verticalRate: Int?
+    /// 飞机类别，例如 A3（大型）、A5（重型）、A7（旋翼机）
+    var category: String?
+    /// 应答机编码，四位八进制数
+    var squawk: String?
+    /// 紧急状态，0 或 nil 表示正常
+    var emergency: Int?
     var lastSeen: Date
     var messageCount = 0
     /// 走过的位置，最旧的在前
@@ -77,8 +83,17 @@ nonisolated final class AircraftStore: @unchecked Sendable {
         entry.aircraft.messageCount += 1
 
         switch message {
-        case .identification(let name):
+        case .identification(let name, let category):
             entry.aircraft.callsign = name
+            if let category {
+                entry.aircraft.category = category
+            }
+
+        case .status(let squawk, let emergency):
+            if let squawk {
+                entry.aircraft.squawk = squawk
+            }
+            entry.aircraft.emergency = emergency
 
         case .velocity(let speed, let track, let verticalRate):
             entry.aircraft.speedKnots = speed
@@ -223,6 +238,7 @@ nonisolated enum ADSBSelfTest {
     private static let evenPosition = "8D40621D58C382D690C8AC2863A7"
     private static let oddPosition = "8D40621D58C386435CC412692AD6"
     private static let velocity = "8D485020994409940838175B284F"
+    private static let status = "8DA2C1B6E112B600000000760759"
 
     private static func bytes(_ hex: String) -> [UInt8] {
         let digits = Array(hex)
@@ -264,7 +280,11 @@ nonisolated enum ADSBSelfTest {
     private static func check() -> String? {
         // 1. 报文解析
         guard let (icao, name) = ADSBMessage.parse(bytes(identification)),
-              icao == 0x4840D6, name == .identification("KLM1023") else { return "航班号" }
+              icao == 0x4840D6,
+              name == .identification(callsign: "KLM1023", category: nil) else { return "航班号" }
+
+        guard let (_, statusMessage) = ADSBMessage.parse(bytes(status)),
+              statusMessage == .status(squawk: "6513", emergency: 0) else { return "应答机编码" }
 
         guard let (_, velocityMessage) = ADSBMessage.parse(bytes(velocity)),
               case .velocity(let speed, let track, let rate) = velocityMessage,

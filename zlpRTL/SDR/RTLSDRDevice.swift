@@ -28,7 +28,7 @@ nonisolated struct RTLSDRError: LocalizedError, Sendable {
     let code: Int32
 
     var errorDescription: String? {
-        "\(operation)失败（错误码 \(code)）"
+        String(format: localized("%@失败（错误码 %ld）"), localized(operation), Int(code))
     }
 }
 
@@ -93,7 +93,7 @@ nonisolated final class RTLSDRDevice: @unchecked Sendable {
         case RTLSDR_TUNER_FC2580: return "FC2580"
         case RTLSDR_TUNER_R820T: return "R820T"
         case RTLSDR_TUNER_R828D: return "R828D"
-        default: return "未知"
+        default: return localized("未知")
         }
     }
 

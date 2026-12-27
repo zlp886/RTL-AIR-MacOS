@@ -2,19 +2,21 @@
 //  ADSBMessage.swift
 //  zlpRTL
 //
-//  解析 112 位的 ADS-B 报文：航班号、空中位置（CPR 编码）、速度和航向。
+//  解析 112 位的 ADS-B 报文：航班号和飞机类别、空中位置（CPR 编码）、速度和航向、应答机编码和紧急状态。
 //  位编号按规范从 1 数起，ME 字段是报文的第 33–88 位，这里单独取出来按 1–56 编号。
 //
 
 import Foundation
 
 nonisolated enum ADSBMessage: Sendable, Equatable {
-    /// 航班号（最多 8 个字符）
-    case identification(String)
+    /// 航班号（最多 8 个字符）和飞机类别（例如 A3、A5，没有报的为 nil）
+    case identification(callsign: String, category: String?)
     /// 空中位置。经纬度是 17 位的 CPR 编码，要奇偶两帧配对才能解出来
     case position(altitudeFeet: Int?, isOdd: Bool, latitudeCPR: Int, longitudeCPR: Int)
     /// 地速（节）、航迹角（度，正北为 0，顺时针）、升降率（英尺/分）
     case velocity(speedKnots: Double, track: Double, verticalRate: Int?)
+    /// 应答机编码（四位八进制数，没有报的为 nil）和紧急状态（0 表示正常，含义见 emergencyName）
+    case status(squawk: String?, emergency: Int)
     /// 其他类型，只用来刷新"最后收到"的时间
     case other
 
@@ -43,7 +45,11 @@ nonisolated enum ADSBMessage: Sendable, Equatable {
                 name.append(characters[field(9 + 6 * index, 6)])
             }
             name = name.replacingOccurrences(of: "#", with: "").trimmingCharacters(in: .whitespaces)
-            return (icao, name.isEmpty ? ADSBMessage.other : ADSBMessage.identification(name))
+            guard !name.isEmpty else { return (icao, .other) }
+            // 类别 = 组别字母 + 编号。类型码 4、3、2、1 对应 A、B、C、D 组，编号 0 表示没有报
+            let number = field(6, 3)
+            let category = number == 0 ? nil : "\(["D", "C", "B", "A"][typeCode - 1])\(number)"
+            return (icao, .identification(callsign: name, category: category))
 
         case 9...18:
             // 12 位高度，其中第 8 位（Q）为 1 时是 25 英尺一档的直接编码
@@ -74,8 +80,40 @@ nonisolated enum ADSBMessage: Sendable, Equatable {
             return (icao, .velocity(speedKnots: (east * east + north * north).squareRoot(),
                                     track: track, verticalRate: verticalRate))
 
+        case 28:
+            // 子类型 1 是紧急状态和应答机编码，其他子类型不处理
+            guard field(6, 3) == 1 else { return (icao, .other) }
+            return (icao, .status(squawk: squawk(field(12, 13)), emergency: field(9, 3)))
+
         default:
             return (icao, .other)
+        }
+    }
+
+    /// 把 13 位的识别码换成四位八进制的应答机编码。
+    /// 13 位从高到低依次是 C1 A1 C2 A2 C4 A4 X B1 D1 B2 D2 B4 D4，要重新排成 A、B、C、D 四个数字。
+    private static func squawk(_ code: Int) -> String? {
+        guard code != 0 else { return nil }
+        func digit(_ four: Int, _ two: Int, _ one: Int) -> Int {
+            (code & four != 0 ? 4 : 0) + (code & two != 0 ? 2 : 0) + (code & one != 0 ? 1 : 0)
+        }
+        let a = digit(0x0080, 0x0200, 0x0800)
+        let b = digit(0x0002, 0x0008, 0x0020)
+        let c = digit(0x0100, 0x0400, 0x1000)
+        let d = digit(0x0001, 0x0004, 0x0010)
+        return "\(a)\(b)\(c)\(d)"
+    }
+
+    /// 紧急状态的英文名（要送到只能显示 ASCII 的设备上，所以不用中文）。0 和不认识的值返回 nil。
+    static func emergencyName(_ state: Int) -> String? {
+        switch state {
+        case 1: return "GENERAL EMERGENCY"
+        case 2: return "MEDICAL EMERGENCY"
+        case 3: return "MINIMUM FUEL"
+        case 4: return "NO COMMUNICATIONS"
+        case 5: return "UNLAWFUL INTERFERENCE"
+        case 6: return "DOWNED AIRCRAFT"
+        default: return nil
         }
     }
 

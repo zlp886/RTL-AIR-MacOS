@@ -3,6 +3,10 @@ CLAUDE.md
 CLAUDE.local.md
 .claude/
 
+# ---- PicoCalc client script (contains Wi-Fi name, password and a local IP) ----
+# Leading slash: only the top-level folder, not zlpRTL/PicoCalc/ (app sources)
+/PicoCalc/
+
 # ---- Secrets (keys, certificates, environment variables) ----
 .env
 .env.*

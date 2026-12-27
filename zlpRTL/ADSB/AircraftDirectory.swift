@@ -3,8 +3,8 @@
 //  zlpRTL
 //
 //  从 adsbdb（https://api.adsbdb.com，免费、不用注册）查飞机和航线的资料。
-//  只在用户点了某架飞机时才查，查过的在内存里记着，不重复请求。
-//  发出去的只有那架飞机的 ICAO 地址和航班号。
+//  用户点了某架飞机时查；打开了 PicoCalc 连接时，收到的每架飞机都会自动查（见 PicoCalcService）。
+//  查过的在内存里记着，不重复请求。发出去的只有飞机的 ICAO 地址和航班号。
 //
 
 import Foundation
@@ -138,6 +138,15 @@ final class AircraftDirectory {
                 routes[callsign] = .failed(error.localizedDescription)
             }
         }
+    }
+
+    /// 这架飞机的资料或航线是否还需要查（没查过，或上次失败了）。
+    func needsLoad(icao: UInt32, callsign: String?) -> Bool {
+        if AircraftDirectory.needsLoad(records[icao]) {
+            return true
+        }
+        guard let callsign, !callsign.isEmpty else { return false }
+        return AircraftDirectory.needsLoad(routes[callsign])
     }
 
     private static func needsLoad<Value>(_ state: Lookup<Value>?) -> Bool {

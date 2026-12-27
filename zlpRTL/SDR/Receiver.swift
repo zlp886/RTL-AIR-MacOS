@@ -83,6 +83,15 @@ nonisolated final class PacketInbox: @unchecked Sendable {
     }
 }
 
+/// 出错的大类。errorMessage 是给人看的中文，这个给程序判断用（PicoCalc 那边只能显示英文）。
+nonisolated enum ReceiverFault: Sendable {
+    /// 打开或启动设备失败
+    case connectFailed
+    /// 已连接但收不到数据，多半是设备被拔掉了
+    case noData
+    case other
+}
+
 @Observable
 final class Receiver {
     /// 列表里最多保留的 APRS 报文数
@@ -95,6 +104,8 @@ final class Receiver {
     private(set) var tunerName = ""
     private(set) var supportedGains: [Int32] = []
     private(set) var errorMessage: String?
+    /// errorMessage 属于哪一类，没有错误时为 nil
+    private(set) var fault: ReceiverFault?
 
     // 接收种类和频率
     private(set) var band: Band = .broadcast
@@ -173,7 +184,7 @@ final class Receiver {
 
     func connect() {
         guard !isConnected, let index = selectedDeviceIndex else { return }
-        errorMessage = nil
+        clearError()
         do {
             let device = try RTLSDRDevice(index: index)
             try device.setSampleRate(band.sampleRate)
@@ -224,7 +235,7 @@ final class Receiver {
             startRefreshTimer()
         } catch {
             audio.stop()
-            errorMessage = error.localizedDescription
+            fail(error.localizedDescription, .connectFailed)
         }
     }
 
@@ -325,7 +336,7 @@ final class Receiver {
             do {
                 try audio.start()
             } catch {
-                errorMessage = error.localizedDescription
+                fail(error.localizedDescription, .other)
             }
         } else {
             audio.stop()
@@ -384,10 +395,20 @@ final class Receiver {
         guard let device else { return }
         do {
             try body(device)
-            errorMessage = nil
+            clearError()
         } catch {
-            errorMessage = error.localizedDescription
+            fail(error.localizedDescription, .other)
         }
+    }
+
+    private func fail(_ message: String, _ kind: ReceiverFault) {
+        errorMessage = message
+        fault = kind
+    }
+
+    private func clearError() {
+        errorMessage = nil
+        fault = nil
     }
 
     // MARK: 刷新
@@ -440,7 +461,10 @@ final class Receiver {
         levelDBFS = meanPower.map { 10 * log10(max($0, 1e-10)) }
 
         if bytes == 0, device?.isStreaming == true {
-            errorMessage = "没有收到数据，设备可能已被拔出"
+            fail(localized("没有收到数据，设备可能已被拔出"), .noData)
+        } else if bytes > 0, fault == .noData {
+            // 数据又来了，把提示撤掉
+            clearError()
         }
     }
 }

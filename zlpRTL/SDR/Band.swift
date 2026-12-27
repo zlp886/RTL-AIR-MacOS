@@ -26,9 +26,9 @@ nonisolated enum Band: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .broadcast: return "FM 广播"
-        case .amateur: return "V/U 业余"
-        case .airband: return "航空无线"
+        case .broadcast: return localized("FM 广播")
+        case .amateur: return localized("V/U 业余")
+        case .airband: return localized("航空无线")
         case .aprs: return "APRS"
         case .adsb: return "ADS-B"
         }
@@ -46,11 +46,11 @@ nonisolated enum Band: String, CaseIterable, Identifiable, Sendable {
 
     var modeName: String {
         switch self {
-        case .broadcast: return "宽带 FM"
-        case .amateur: return "窄带 FM"
+        case .broadcast: return localized("宽带 FM")
+        case .amateur: return localized("窄带 FM")
         case .airband: return "AM"
-        case .aprs: return "窄带 FM · AFSK 1200 bps"
-        case .adsb: return "脉冲位置调制"
+        case .aprs: return localized("窄带 FM · AFSK 1200 bps")
+        case .adsb: return localized("脉冲位置调制")
         }
     }
 
@@ -80,8 +80,8 @@ nonisolated enum Band: String, CaseIterable, Identifiable, Sendable {
         case .aprs:
             // 频率固定。144.66 是日本的 1200 bps 频率（144.64 是 9600 bps，解不了）；145.825 是国际空间站的数字中继
             return [
-                BandSegment(name: "地面 144.66", lowerHz: 144_660_000, upperHz: 144_660_000, defaultHz: 144_660_000),
-                BandSegment(name: "空间站 145.825", lowerHz: 145_825_000, upperHz: 145_825_000, defaultHz: 145_825_000),
+                BandSegment(name: localized("地面 144.66"), lowerHz: 144_660_000, upperHz: 144_660_000, defaultHz: 144_660_000),
+                BandSegment(name: localized("空间站 145.825"), lowerHz: 145_825_000, upperHz: 145_825_000, defaultHz: 145_825_000),
             ]
         case .adsb:
             return [BandSegment(name: "1090 MHz", lowerHz: 1_090_000_000, upperHz: 1_090_000_000, defaultHz: 1_090_000_000)]

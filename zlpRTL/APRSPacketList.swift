@@ -13,7 +13,7 @@ struct APRSPacketList: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("已收到 \(receiver.packets.count) 条")
+                Text(String(format: localized("已收到 %ld 条"), receiver.packets.count))
                     .font(.headline)
                 Spacer()
                 Button("清空") { receiver.clearPackets() }
@@ -28,9 +28,9 @@ struct APRSPacketList: View {
                 ContentUnavailableView(
                     "还没有收到报文",
                     systemImage: "antenna.radiowaves.left.and.right",
-                    description: Text(receiver.isConnected
+                    description: Text(localized(receiver.isConnected
                         ? "APRS 是断续发送的，可能要等几分钟"
-                        : "连接设备后开始接收")
+                        : "连接设备后开始接收"))
                 )
             } else {
                 List(receiver.packets) { packet in
@@ -42,7 +42,7 @@ struct APRSPacketList: View {
             HStack {
                 // 合成信号自检的结果：列表空着时用来判断解码器本身有没有问题
                 Label(
-                    APRSSelfTest.passed ? "解码器自检通过" : "解码器自检失败",
+                    localized(APRSSelfTest.passed ? "解码器自检通过" : "解码器自检失败"),
                     systemImage: APRSSelfTest.passed ? "checkmark.circle" : "xmark.octagon"
                 )
                 .foregroundStyle(APRSSelfTest.passed ? Color.secondary : Color.red)
@@ -108,7 +108,7 @@ private struct APRSPacketRow: View {
             }
         }
         .padding(.vertical, 2)
-        .help("原文：\(packet.text)")
+        .help(String(format: localized("原文：%@"), packet.text))
     }
 
     /// 这条报文有没有翻译出任何内容。
@@ -122,16 +122,16 @@ private struct APRSPacketRow: View {
             items.append(symbol)
         }
         if let speed = packet.speedKmh {
-            items.append(speed < 1 ? "静止" : String(format: "%.0f km/h", speed))
+            items.append(speed < 1 ? localized("静止") : String(format: "%.0f km/h", speed))
         }
         if let course = packet.course, (packet.speedKmh ?? 0) >= 1 {
-            items.append(String(format: "航向 %d°", course))
+            items.append(String(format: localized("航向 %d°"), course))
         }
         if let altitude = packet.altitudeMeters {
-            items.append("海拔 \(altitude) m")
+            items.append(String(format: localized("海拔 %ld m"), altitude))
         }
         if let status = packet.status {
-            items.append("状态：\(status)")
+            items.append(String(format: localized("状态：%@"), status))
         }
         if let device = packet.device {
             items.append(device)
@@ -143,7 +143,7 @@ private struct APRSPacketRow: View {
     private var route: String {
         packet.path.isEmpty
             ? "→ \(packet.destination)"
-            : "→ \(packet.destination) 经 \(packet.path.joined(separator: ", "))"
+            : String(format: localized("→ %@ 经 %@"), packet.destination, packet.path.joined(separator: ", "))
     }
 
     private func coordinate(_ latitude: Double, _ longitude: Double) -> String {

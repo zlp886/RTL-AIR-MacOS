@@ -6,7 +6,19 @@
 import SwiftUI
 
 struct ContentView: View {
-    @State private var receiver = Receiver()
+    @State private var receiver: Receiver
+    /// adsbdb 的查询结果，ADS-B 界面和 PicoCalc 共用
+    @State private var directory: AircraftDirectory
+    @State private var picoCalc: PicoCalcService
+    @State private var showsPicoCalc = false
+
+    init() {
+        let receiver = Receiver()
+        let directory = AircraftDirectory()
+        _receiver = State(initialValue: receiver)
+        _directory = State(initialValue: directory)
+        _picoCalc = State(initialValue: PicoCalcService(receiver: receiver, directory: directory))
+    }
 
     var body: some View {
         NavigationSplitView {
@@ -23,7 +35,7 @@ struct ContentView: View {
         } detail: {
             Group {
                 if receiver.band == .adsb {
-                    ADSBView(receiver: receiver)
+                    ADSBView(receiver: receiver, directory: directory)
                 } else {
                     receiverPane
                 }
@@ -32,8 +44,18 @@ struct ContentView: View {
             .toolbar { deviceToolbar }
         }
         .frame(minWidth: 860, minHeight: 560)
-        .onAppear { receiver.refreshDevices() }
-        .onDisappear { receiver.disconnect() }
+        .onAppear {
+            receiver.refreshDevices()
+            picoCalc.appear()
+        }
+        .onDisappear {
+            receiver.disconnect()
+            picoCalc.disappear()
+        }
+        // 在 Mac 上切换种类时，PicoCalc 的画面马上跟着变
+        .onChange(of: receiver.band) {
+            picoCalc.bandChanged()
+        }
     }
 
     /// 收听类种类的界面：频谱、控件，以及右侧的列表。
@@ -96,12 +118,22 @@ struct ContentView: View {
                     .disabled(receiver.selectedDeviceIndex == nil)
             }
         }
+
+        ToolbarItem {
+            Button("PicoCalc", systemImage: picoCalc.isEnabled ? "display.and.arrow.down" : "display") {
+                showsPicoCalc.toggle()
+            }
+            .help("把 ADS-B 和 APRS 送到 PicoCalc 显示")
+            .popover(isPresented: $showsPicoCalc, arrowEdge: .bottom) {
+                PicoCalcPanel(service: picoCalc)
+            }
+        }
     }
 
     // MARK: 调谐
 
     private var tuningSection: some View {
-        Section("调谐（\(receiver.band.modeName)）") {
+        Section(String(format: localized("调谐（%@）"), receiver.band.modeName)) {
             if receiver.band.segments.count > 1 {
                 Picker("频段", selection: Binding(
                     get: { receiver.segmentIndex },
@@ -227,7 +259,7 @@ struct ContentView: View {
             } else if receiver.isConnected {
                 Text(receiver.tunerName)
                 Text(String(format: "%.3f MS/s", receiver.measuredSampleRate / 1e6))
-                Text(receiver.levelDBFS.map { String(format: "输入 %.1f dBFS", $0) } ?? "")
+                Text(receiver.levelDBFS.map { String(format: localized("输入 %.1f dBFS"), $0) } ?? "")
             } else {
                 Text("未连接")
             }

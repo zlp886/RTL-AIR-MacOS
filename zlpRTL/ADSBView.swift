@@ -10,6 +10,8 @@ import SwiftUI
 
 struct ADSBView: View {
     let receiver: Receiver
+    /// adsbdb 的查询结果。由外面传进来，和 PicoCalc 共用，切换种类后也不用重查
+    let directory: AircraftDirectory
 
     /// 默认以羽田机场为中心，南北大约 180 km
     private static let defaultRegion = MKCoordinateRegion(
@@ -19,8 +21,6 @@ struct ADSBView: View {
 
     @State private var camera: MapCameraPosition = .region(ADSBView.defaultRegion)
     @State private var selectedID: UInt32?
-    /// adsbdb 的查询结果
-    @State private var directory = AircraftDirectory()
 
     var body: some View {
         let aircraft = receiver.aircraft
@@ -54,7 +54,7 @@ struct ADSBView: View {
                     }
                 }
             }
-            .frame(width: 300)
+            .frame(width: 340)
         }
     }
 
@@ -149,17 +149,18 @@ struct ADSBView: View {
                 Text(message)
                     .foregroundStyle(.red)
             } else if receiver.isConnected {
-                Text(String(format: "报文 %.0f 条/秒", receiver.adsbMessageRate))
-                Text("飞机 \(aircraft.count) 架，其中 \(aircraft.filter { $0.position != nil }.count) 架有位置")
+                Text(String(format: localized("报文 %.0f 条/秒"), receiver.adsbMessageRate))
+                Text(String(format: localized("飞机 %ld 架，其中 %ld 架有位置"),
+                            aircraft.count, aircraft.filter { $0.position != nil }.count))
                 Text(String(format: "%.3f MS/s", receiver.measuredSampleRate / 1e6))
-                Text(receiver.levelDBFS.map { String(format: "输入 %.1f dBFS", $0) } ?? "")
+                Text(receiver.levelDBFS.map { String(format: localized("输入 %.1f dBFS"), $0) } ?? "")
             } else {
                 Text("未连接")
             }
             Spacer()
             // 用标准报文和合成信号做的自检：没有飞机时用来判断解码器本身有没有问题
             Label(
-                ADSBSelfTest.passed ? "解码器自检通过" : "解码器自检失败",
+                localized(ADSBSelfTest.passed ? "解码器自检通过" : "解码器自检失败"),
                 systemImage: ADSBSelfTest.passed ? "checkmark.circle" : "xmark.octagon"
             )
             .foregroundStyle(ADSBSelfTest.passed ? Color.secondary : Color.red)
@@ -268,6 +269,13 @@ private struct AircraftDetail: View {
                     .foregroundStyle(.secondary)
             }
 
+            row("应答机", plane.squawk)
+            row("类别", plane.category)
+            if let emergency = plane.emergency, let name = ADSBMessage.emergencyName(emergency) {
+                row("紧急状态", name)
+                    .foregroundStyle(.red)
+            }
+
             recordSection
             routeSection
 
@@ -318,7 +326,7 @@ private struct AircraftDetail: View {
     private func typeDescription(_ record: AircraftRecord) -> String? {
         let name = [record.manufacturer, record.type].compactMap { $0 }.joined(separator: " ")
         guard !name.isEmpty else { return record.icaoType }
-        return record.icaoType.map { "\(name)（\($0)）" } ?? name
+        return record.icaoType.map { "\(name) (\($0))" } ?? name
     }
 
     // MARK: 航线
@@ -359,7 +367,7 @@ private struct AircraftDetail: View {
     // MARK: 小部件
 
     @ViewBuilder
-    private func row(_ title: String, _ value: String?) -> some View {
+    private func row(_ title: LocalizedStringKey, _ value: String?) -> some View {
         if let value, !value.isEmpty {
             HStack(alignment: .firstTextBaseline) {
                 Text(title)
@@ -372,7 +380,7 @@ private struct AircraftDetail: View {
         }
     }
 
-    private func note(_ text: String) -> some View {
+    private func note(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .font(.caption)
             .foregroundStyle(.secondary)

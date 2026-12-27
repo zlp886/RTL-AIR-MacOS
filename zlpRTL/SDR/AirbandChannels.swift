@@ -38,7 +38,7 @@ nonisolated enum AirbandDirectory {
 
     static let haneda = Airport(
         code: "RJTT",
-        name: "羽田机场",
+        name: localized("羽田机场"),
         groups: [
             group("ATIS 机场情报", "Tokyo Intl Airport ATIS", [128.800]),
             group("放行", "Tokyo Delivery", [121.825, 121.875]),
@@ -53,7 +53,7 @@ nonisolated enum AirbandDirectory {
 
     private static func group(_ title: String, _ callsign: String, _ frequenciesMHz: [Double]) -> AirbandGroup {
         AirbandGroup(
-            title: title,
+            title: localized(title),
             channels: frequenciesMHz.map {
                 AirbandChannel(name: callsign, frequencyHz: UInt32(($0 * 1e6).rounded()))
             }
