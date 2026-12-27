@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9BE8D8"/>
+      <stop offset="1" stop-color="#4FB4EA"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFBEE"/>
+      <stop offset="1" stop-color="#FFE9C4"/>
+    </linearGradient>
+    <clipPath id="sq"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <g clip-path="url(#sq)">
+    <!-- 背景里淡淡的电波圈 -->
+    <g fill="none" stroke="#FFFFFF" stroke-opacity="0.13" stroke-width="26">
+      <circle cx="716" cy="262" r="250"/>
+      <circle cx="716" cy="262" r="390"/>
+      <circle cx="716" cy="262" r="530"/>
+      <circle cx="716" cy="262" r="670"/>
+    </g>
+    <!-- 地面阴影 -->
+    <ellipse cx="512" cy="812" rx="250" ry="26" fill="#1B5E8A" fill-opacity="0.22"/>
+    <!-- 天线 -->
+    <line x1="622" y1="452" x2="716" y2="262" stroke="#4A3B5C" stroke-width="20" stroke-linecap="round"/>
+    <!-- 电波 -->
+    <g fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round">
+      <path d="M 773.5 213.8 A 75 75 0 0 1 773.5 310.2"/>
+      <path d="M 808 185 A 120 120 0 0 1 808 339" stroke-opacity="0.75"/>
+      <path d="M 658.5 213.8 A 75 75 0 0 0 658.5 310.2"/>
+      <path d="M 624 185 A 120 120 0 0 0 624 339" stroke-opacity="0.75"/>
+    </g>
+    <circle cx="716" cy="262" r="30" fill="#FF7C8E"/>
+    <circle cx="706" cy="252" r="9" fill="#FFFFFF" fill-opacity="0.8"/>
+    <!-- 小脚 -->
+    <rect x="330" y="760" width="84" height="50" rx="22" fill="#4A3B5C"/>
+    <rect x="610" y="760" width="84" height="50" rx="22" fill="#4A3B5C"/>
+    <!-- 机身 -->
+    <rect x="252" y="436" width="520" height="350" rx="96" fill="url(#body)"/>
+    <rect x="252" y="436" width="520" height="350" rx="96" fill="none" stroke="#4A3B5C" stroke-opacity="0.10" stroke-width="6"/>
+    <!-- 眼睛 -->
+    <circle cx="424" cy="582" r="30" fill="#3A2D49"/>
+    <circle cx="600" cy="582" r="30" fill="#3A2D49"/>
+    <circle cx="414" cy="571" r="11" fill="#FFFFFF"/>
+    <circle cx="590" cy="571" r="11" fill="#FFFFFF"/>
+    <circle cx="434" cy="594" r="5" fill="#FFFFFF" fill-opacity="0.8"/>
+    <circle cx="610" cy="594" r="5" fill="#FFFFFF" fill-opacity="0.8"/>
+    <!-- 腮红 -->
+    <ellipse cx="358" cy="640" rx="38" ry="22" fill="#FF9DB0" fill-opacity="0.75"/>
+    <ellipse cx="666" cy="640" rx="38" ry="22" fill="#FF9DB0" fill-opacity="0.75"/>
+    <!-- 嘴 -->
+    <path d="M 484 622 Q 512 656 540 622" fill="none" stroke="#3A2D49" stroke-width="13" stroke-linecap="round"/>
+    <!-- 调谐刻度条和红色指针 -->
+    <rect x="382" y="706" width="260" height="18" rx="9" fill="#EBD9B4"/>
+    <g stroke="#CDB88C" stroke-width="5" stroke-linecap="round">
+      <line x1="420" y1="709" x2="420" y2="721"/><line x1="466" y1="709" x2="466" y2="721"/>
+      <line x1="512" y1="709" x2="512" y2="721"/><line x1="558" y1="709" x2="558" y2="721"/>
+      <line x1="604" y1="709" x2="604" y2="721"/>
+    </g>
+    <rect x="551" y="696" width="14" height="38" rx="7" fill="#FF5A6E"/>
+  </g>
+</svg>
